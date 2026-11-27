@@ -1,0 +1,1326 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trợ Lý AI - Tech Workspace</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#2563EB',
+                            hover: '#1D4ED8',
+                            soft: '#EFF6FF'
+                        },
+                        surface: {
+                            DEFAULT: '#FFFFFF',
+                            subtle: '#F8FAFC',
+                            muted: '#F1F5F9',
+                            border: '#E2E8F0'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Tải Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Tải Marked.js (có cơ chế fallback nếu CDN chậm hoặc lỗi) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #0F172A;
+        }
+
+        /* Thanh cuộn mảnh, sạch sẽ */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Hiệu ứng chấm nhảy (Typing Indicator) */
+        .typing-dot {
+            animation: workspaceTyping 1.35s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.3s;
+        }
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.15s;
+        }
+        @keyframes workspaceTyping {
+            0%, 80%, 100% {
+                transform: scale(0.65);
+                opacity: 0.4;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Hiệu ứng xuất hiện tin nhắn */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .msg-enter {
+            animation: fadeSlideUp 0.2s ease-out forwards;
+        }
+
+        /* Định dạng nội dung Markdown cho tin nhắn AI */
+        .ai-prose {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #1E293B;
+        }
+        .ai-prose p {
+            margin-bottom: 0.75rem;
+        }
+        .ai-prose p:last-child {
+            margin-bottom: 0;
+        }
+        .ai-prose h1, .ai-prose h2, .ai-prose h3, .ai-prose h4 {
+            font-weight: 600;
+            color: #0F172A;
+            margin-top: 1.15rem;
+            margin-bottom: 0.45rem;
+            line-height: 1.35;
+        }
+        .ai-prose h1 { font-size: 1.2rem; }
+        .ai-prose h2 { font-size: 1.08rem; }
+        .ai-prose h3 { font-size: 1rem; }
+        .ai-prose ul {
+            list-style-type: disc;
+            padding-left: 1.35rem;
+            margin-bottom: 0.75rem;
+        }
+        .ai-prose ol {
+            list-style-type: decimal;
+            padding-left: 1.35rem;
+            margin-bottom: 0.75rem;
+        }
+        .ai-prose li {
+            margin-bottom: 0.3rem;
+        }
+        .ai-prose blockquote {
+            border-left: 3px solid #2563EB;
+            background-color: #F8FAFC;
+            padding: 0.5rem 0.9rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 0.75rem 0;
+            color: #334155;
+        }
+        .ai-prose code:not(pre code) {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84em;
+            background-color: #F1F5F9;
+            color: #1D4ED8;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            border: 1px solid #E2E8F0;
+        }
+        .ai-prose pre {
+            margin: 0.85rem 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #0F172A;
+            border: 1px solid #1E293B;
+        }
+        .ai-prose pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.83rem;
+            line-height: 1.6;
+            color: #F8FAFC;
+            display: block;
+            padding: 0.85rem 1rem;
+            overflow-x: auto;
+        }
+        .ai-prose a {
+            color: #2563EB;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .ai-prose table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.85rem 0;
+            font-size: 0.875rem;
+        }
+        .ai-prose th, .ai-prose td {
+            border: 1px solid #E2E8F0;
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .ai-prose th {
+            background-color: #F8FAFC;
+            font-weight: 600;
+            color: #0F172A;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 h-[100dvh] flex overflow-hidden selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Lớp phủ trên thiết bị di động khi mở thanh bên -->
+    <div id="mobileBackdrop" class="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-20 hidden lg:hidden"></div>
+
+    <!-- THANH BÊN TRÁI: QUẢN LÝ CUỘC TRÒ CHUYỆN -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-surface-subtle border-r border-surface-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+        <!-- Đầu thanh bên -->
+        <div class="h-14 px-4 border-b border-surface-border flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shadow-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+                    </svg>
+                </div>
+                <span class="font-semibold text-sm tracking-tight text-slate-900">Trợ Lý AI</span>
+            </div>
+
+            <button id="closeMobileSidebarBtn" type="button" aria-label="Đóng thanh bên" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Nút tạo cuộc trò chuyện mới -->
+        <div class="p-3 border-b border-surface-border/70">
+            <button id="newChatBtn" type="button" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-medium shadow-xs transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Cuộc trò chuyện mới</span>
+            </button>
+        </div>
+
+        <!-- Nhãn lịch sử -->
+        <div class="px-4 pt-3 pb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Lịch sử hội thoại</span>
+            <span id="threadCountLabel" class="text-[11px] font-medium text-slate-400">0</span>
+        </div>
+
+        <!-- Danh sách cuộc trò chuyện lưu trên localStorage -->
+        <div id="threadList" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1">
+            <!-- Các mục hội thoại được render bằng JS -->
+        </div>
+
+        <!-- Chân thanh bên: Nút mở Cài đặt & trạng thái API Key -->
+        <div class="p-3 border-t border-surface-border bg-white">
+            <button id="openSettingsBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-surface-border bg-surface-subtle hover:bg-slate-100 text-sm font-medium text-slate-700 transition-colors">
+                <span class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Cài đặt</span>
+                </span>
+                <span id="keyBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    Chưa có Key
+                </span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- KHU VỰC LÀM VIỆC CHÍNH -->
+    <div class="flex-1 flex flex-col min-w-0 h-full bg-white">
+        <!-- Thanh điều hướng trên cùng -->
+        <header class="h-14 px-4 sm:px-6 border-b border-surface-border bg-white flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="toggleSidebarBtn" type="button" aria-label="Bật/tắt thanh bên" class="p-2 -ml-2 rounded-lg text-slate-600 hover:bg-surface-muted hover:text-slate-900 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>
+                    </svg>
+                </button>
+                <h1 id="activeThreadTitle" class="text-sm sm:text-base font-semibold text-slate-900 truncate">
+                    Cuộc trò chuyện mới
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="quickModelBtn" type="button" title="Đổi mô hình hoặc cấu hình API" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle hover:bg-surface-muted border border-surface-border text-xs font-medium text-slate-700 transition-colors">
+                    <span class="w-2 h-2 rounded-full bg-brand"></span>
+                    <span id="currentModelBadge" class="font-mono text-[11px]">gemini-2.5-flash</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Vùng hiển thị nội dung chat -->
+        <main id="chatScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-6">
+            <!-- Màn hình khởi đầu khi chưa có tin nhắn -->
+            <div id="emptyStateView" class="max-w-3xl mx-auto min-h-full flex flex-col items-center justify-center py-10">
+                <div class="w-12 h-12 rounded-2xl bg-brand-soft border border-blue-200/80 text-brand flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 text-center tracking-tight mb-2">
+                    Không gian trò chuyện AI
+                </h2>
+                <p class="text-sm text-slate-500 text-center max-w-md mb-7 leading-relaxed">
+                    Nhập câu hỏi của bạn hoặc chọn nhanh một chủ đề dưới đây để bắt đầu làm việc với Gemini.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl">
+                    <button type="button" class="starter-prompt-btn text-left p-4 rounded-xl bg-surface-subtle hover:bg-brand-soft/60 border border-surface-border hover:border-blue-300 transition-all" data-prompt="Giải thích ngắn gọn cách hoạt động của REST API và ví dụ thực tế.">
+                        <div class="text-xs font-semibold text-brand mb-1">Kiến thức kỹ thuật</div>
+                        <div class="text-sm font-medium text-slate-800">Giải thích REST API và ví dụ thực tế</div>
+                    </button>
+
+                    <button type="button" class="starter-prompt-btn text-left p-4 rounded-xl bg-surface-subtle hover:bg-brand-soft/60 border border-surface-border hover:border-blue-300 transition-all" data-prompt="Viết một hàm JavaScript có try/catch để gọi API an toàn và xử lý lỗi HTTP.">
+                        <div class="text-xs font-semibold text-brand mb-1">Lập trình</div>
+                        <div class="text-sm font-medium text-slate-800">Mẫu hàm gọi API có try/catch chuẩn</div>
+                    </button>
+
+                    <button type="button" class="starter-prompt-btn text-left p-4 rounded-xl bg-surface-subtle hover:bg-brand-soft/60 border border-surface-border hover:border-blue-300 transition-all" data-prompt="Giúp tôi lên dàn ý bài viết giới thiệu sản phẩm rõ ràng, súc tích và hấp dẫn.">
+                        <div class="text-xs font-semibold text-brand mb-1">Soạn thảo nội dung</div>
+                        <div class="text-sm font-medium text-slate-800">Lên dàn ý bài giới thiệu sản phẩm</div>
+                    </button>
+
+                    <button type="button" class="starter-prompt-btn text-left p-4 rounded-xl bg-surface-subtle hover:bg-brand-soft/60 border border-surface-border hover:border-blue-300 transition-all" data-prompt="Gợi ý phương pháp chia nhỏ công việc trong tuần để tăng hiệu suất mà không bị quá tải.">
+                        <div class="text-xs font-semibold text-brand mb-1">Quản lý công việc</div>
+                        <div class="text-sm font-medium text-slate-800">Cách chia nhỏ công việc hiệu quả</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách tin nhắn trong cuộc trò chuyện -->
+            <div id="messagesContainer" class="hidden max-w-3xl mx-auto py-6 space-y-6">
+                <!-- Tin nhắn sẽ được render tại đây -->
+            </div>
+        </main>
+
+        <!-- Khung nhập tin nhắn cố định ở dưới -->
+        <footer class="p-3 sm:p-5 bg-white border-t border-surface-border shrink-0">
+            <div class="max-w-3xl mx-auto">
+                <form id="composerForm" class="bg-surface-subtle focus-within:bg-white rounded-2xl border border-surface-border focus-within:border-brand focus-within:ring-2 focus-within:ring-blue-100 transition-all p-2">
+                    <textarea
+                        id="promptTextarea"
+                        rows="1"
+                        placeholder="Nhập tin nhắn... (Enter để gửi, Shift + Enter để xuống dòng)"
+                        class="w-full bg-transparent px-3 py-2 text-sm sm:text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none resize-none max-h-36 leading-relaxed"
+                    ></textarea>
+
+                    <div class="flex items-center justify-between pt-1.5 px-2 border-t border-surface-border/70">
+                        <span class="text-[11px] text-slate-400">
+                            Hỗ trợ Markdown &amp; lưu lịch sử trên trình duyệt
+                        </span>
+
+                        <button
+                            id="submitPromptBtn"
+                            type="submit"
+                            aria-label="Gửi tin nhắn"
+                            class="px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors"
+                        >
+                            <span>Gửi</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL CÀI ĐẶT: API KEY, MODEL & SYSTEM PROMPT -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-lg rounded-2xl border border-surface-border shadow-xl overflow-hidden msg-enter">
+            <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-semibold text-slate-900">Cài đặt Trợ Lý AI</h3>
+                <button id="closeSettingsBtn" type="button" aria-label="Đóng cài đặt" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="settingsForm" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Nhập và lưu Gemini API Key vào localStorage -->
+                <div>
+                    <label for="geminiKeyInput" class="block text-sm font-medium text-slate-800 mb-1.5">
+                        Gemini API Key <span class="text-rose-600">*</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <input
+                            id="geminiKeyInput"
+                            type="password"
+                            autocomplete="off"
+                            placeholder="AIza..."
+                            class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-surface-border bg-surface-subtle focus:bg-white text-sm font-mono text-slate-900 focus:outline-none focus:border-brand"
+                        >
+                        <button id="toggleKeyMaskBtn" type="button" aria-label="Hiện hoặc ẩn API Key" class="absolute right-2.5 p-1.5 text-slate-400 hover:text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="mt-1.5 text-xs text-slate-500">
+                        Khóa API được lưu cục bộ trong <code class="font-mono text-slate-700">localStorage</code> của trình duyệt này.
+                    </p>
+                </div>
+
+                <!-- Chọn Model -->
+                <div>
+                    <label for="geminiModelSelect" class="block text-sm font-medium text-slate-800 mb-1.5">
+                        Mô hình AI
+                    </label>
+                    <select id="geminiModelSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-subtle focus:bg-white text-sm text-slate-900 focus:outline-none focus:border-brand">
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, hiệu quả cho tác vụ hằng ngày)</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro (Phân tích chuyên sâu, lập trình phức tạp)</option>
+                    </select>
+                </div>
+
+                <!-- Chỉnh sửa System Prompt -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="systemPromptTextarea" class="block text-sm font-medium text-slate-800">
+                            System Prompt (Hướng dẫn vai trò AI)
+                        </label>
+                        <button id="resetSystemPromptBtn" type="button" class="text-xs font-medium text-brand hover:underline">
+                            Khôi phục mặc định
+                        </button>
+                    </div>
+                    <textarea
+                        id="systemPromptTextarea"
+                        rows="3"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-subtle focus:bg-white text-sm text-slate-900 focus:outline-none focus:border-brand resize-none leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-surface-border flex items-center justify-end gap-2.5">
+                    <button id="cancelSettingsBtn" type="button" class="px-4 py-2 rounded-xl border border-surface-border text-sm font-medium text-slate-700 hover:bg-surface-subtle transition-colors">
+                        Hủy
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors">
+                        Lưu cài đặt
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- THÔNG BÁO TRẠNG THÁI (TOAST) -->
+    <div id="statusToast" class="fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        Đã lưu
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. HẰNG SỐ & TRẠNG THÁI ỨNG DỤNG (SCOPED IN IIFE)
+            // =========================================================================
+            const KEYS = {
+                API_KEY: 'workspace_ai_gemini_api_key',
+                MODEL: 'workspace_ai_gemini_model',
+                SYSTEM_PROMPT: 'workspace_ai_system_prompt',
+                THREADS: 'workspace_ai_threads_v1',
+                ACTIVE_THREAD: 'workspace_ai_active_thread_id'
+            };
+
+            const DEFAULT_MODEL = 'gemini-2.5-flash';
+            const ALLOWED_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro'];
+            const DEFAULT_SYSTEM_PROMPT =
+                'Bạn là một trợ lý AI tiếng Việt chuyên nghiệp, rõ ràng và hữu ích. Hãy trả lời chính xác, dễ hiểu, sử dụng Markdown gọn gàng khi cần thiết.';
+
+            const appState = {
+                apiKey: '',
+                model: DEFAULT_MODEL,
+                systemPrompt: DEFAULT_SYSTEM_PROMPT,
+                threads: [],
+                activeThreadId: null,
+                isBusy: false
+            };
+
+            // =========================================================================
+            // 2. LẤY PHẦN TỬ DOM AN TOÀN
+            // =========================================================================
+            const dom = {
+                sidebar: document.getElementById('sidebar'),
+                mobileBackdrop: document.getElementById('mobileBackdrop'),
+                toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+                closeMobileSidebarBtn: document.getElementById('closeMobileSidebarBtn'),
+                newChatBtn: document.getElementById('newChatBtn'),
+                threadList: document.getElementById('threadList'),
+                threadCountLabel: document.getElementById('threadCountLabel'),
+                activeThreadTitle: document.getElementById('activeThreadTitle'),
+                currentModelBadge: document.getElementById('currentModelBadge'),
+                quickModelBtn: document.getElementById('quickModelBtn'),
+                openSettingsBtn: document.getElementById('openSettingsBtn'),
+                keyBadge: document.getElementById('keyBadge'),
+                chatScrollArea: document.getElementById('chatScrollArea'),
+                emptyStateView: document.getElementById('emptyStateView'),
+                messagesContainer: document.getElementById('messagesContainer'),
+                starterPromptBtns: document.querySelectorAll('.starter-prompt-btn'),
+                composerForm: document.getElementById('composerForm'),
+                promptTextarea: document.getElementById('promptTextarea'),
+                submitPromptBtn: document.getElementById('submitPromptBtn'),
+                settingsModal: document.getElementById('settingsModal'),
+                closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+                cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+                settingsForm: document.getElementById('settingsForm'),
+                geminiKeyInput: document.getElementById('geminiKeyInput'),
+                toggleKeyMaskBtn: document.getElementById('toggleKeyMaskBtn'),
+                geminiModelSelect: document.getElementById('geminiModelSelect'),
+                systemPromptTextarea: document.getElementById('systemPromptTextarea'),
+                resetSystemPromptBtn: document.getElementById('resetSystemPromptBtn'),
+                statusToast: document.getElementById('statusToast')
+            };
+
+            // =========================================================================
+            // 3. TIỆN ÍCH CHUNG & XỬ LÝ LƯU TRỮ AN TOÀN
+            // =========================================================================
+            let toastTimeoutId = null;
+
+            function showToast(message) {
+                if (!dom.statusToast) return;
+                dom.statusToast.textContent = message;
+                dom.statusToast.classList.remove('opacity-0');
+                if (toastTimeoutId) clearTimeout(toastTimeoutId);
+                toastTimeoutId = setTimeout(() => {
+                    dom.statusToast.classList.add('opacity-0');
+                }, 2500);
+            }
+
+            function escapeHtml(text) {
+                return String(text ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function copyTextFallback(text, successMsg = 'Đã sao chép vào bộ nhớ tạm') {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = String(text ?? '');
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    const copied = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(copied ? successMsg : 'Không thể sao chép nội dung');
+                } catch (err) {
+                    showToast('Đã xảy ra lỗi khi sao chép');
+                }
+            }
+
+            function readStorage(key, fallback = '') {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            function writeStorage(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                    return true;
+                } catch (err) {
+                    showToast('Không thể lưu dữ liệu vào bộ nhớ trình duyệt');
+                    return false;
+                }
+            }
+
+            function scrollChatToBottom() {
+                try {
+                    dom.chatScrollArea.scrollTop = dom.chatScrollArea.scrollHeight;
+                } catch (err) {
+                    // Bỏ qua lỗi cuộn nếu DOM chưa sẵn sàng
+                }
+            }
+
+            // =========================================================================
+            // 4. RENDER MARKDOWN AN TOÀN (DOMParser + ESCAPE + FALLBACK)
+            // =========================================================================
+            function sanitizeRenderedHtml(rawHtml) {
+                try {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(String(rawHtml ?? ''), 'text/html');
+
+                    // Loại bỏ thẻ nguy hiểm và thuộc tính sự kiện inline (onerror, onclick...)
+                    const dangerousTags = doc.querySelectorAll('script, style, iframe, object, embed, link, meta, form');
+                    dangerousTags.forEach((node) => node.remove());
+
+                    const allElements = doc.querySelectorAll('*');
+                    allElements.forEach((el) => {
+                        Array.from(el.attributes).forEach((attr) => {
+                            const attrName = attr.name.toLowerCase();
+                            const attrValue = String(attr.value || '').trim().toLowerCase();
+                            if (attrName.startsWith('on')) {
+                                el.removeAttribute(attr.name);
+                            }
+                            if ((attrName === 'href' || attrName === 'src') && attrValue.startsWith('javascript:')) {
+                                el.removeAttribute(attr.name);
+                            }
+                        });
+                        if (el.tagName === 'A') {
+                            el.setAttribute('target', '_blank');
+                            el.setAttribute('rel', 'noopener noreferrer');
+                        }
+                    });
+
+                    return doc.body.innerHTML;
+                } catch (err) {
+                    return escapeHtml(rawHtml).replace(/\n/g, '<br>');
+                }
+            }
+
+            function plainFallbackMarkdown(markdownText) {
+                const safe = escapeHtml(markdownText);
+                // Hỗ trợ cơ bản cho khối code ```...``` khi CDN marked chưa tải được
+                const withCodeBlocks = safe.replace(/```([\w-]*)\n([\s\S]*?)```/g, function (_, lang, codeBody) {
+                    const langLabel = lang ? escapeHtml(lang) : 'code';
+                    return `<pre><div class="code-toolbar"><span class="code-lang">${langLabel}</span></div><code>${codeBody.trim()}</code></pre>`;
+                });
+                const withInlineCode = withCodeBlocks.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+                const withBold = withInlineCode.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+                return withBold.replace(/\n/g, '<br>');
+            }
+
+            function renderMarkdownSafe(markdownText) {
+                const input = String(markdownText ?? '');
+                try {
+                    if (window.marked && typeof window.marked.parse === 'function') {
+                        const renderer = new window.marked.Renderer();
+                        renderer.code = function (codeArg, langArg) {
+                            const codeStr = typeof codeArg === 'object' && codeArg !== null
+                                ? String(codeArg.text ?? '')
+                                : String(codeArg ?? '');
+                            const rawLang = typeof codeArg === 'object' && codeArg !== null
+                                ? String(codeArg.lang ?? '')
+                                : String(langArg ?? '');
+                            const cleanLang = rawLang.trim().split(/\s+/)[0] || 'code';
+
+                            return [
+                                '<pre>',
+                                '<div class="flex items-center justify-between px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 text-xs text-slate-300 font-mono">',
+                                `<span>${escapeHtml(cleanLang)}</span>`,
+                                '<button type="button" class="copy-code-btn inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] transition-colors">',
+                                '<span>Sao chép code</span>',
+                                '</button>',
+                                '</div>',
+                                `<code>${escapeHtml(codeStr)}</code>`,
+                                '</pre>'
+                            ].join('');
+                        };
+
+                        const htmlFromMarked = window.marked.parse(input, {
+                            renderer: renderer,
+                            gfm: true,
+                            breaks: true
+                        });
+                        return sanitizeRenderedHtml(htmlFromMarked);
+                    }
+                } catch (err) {
+                    // Rơi về bộ chuyển đổi dự phòng nếu marked gặp lỗi
+                }
+                return sanitizeRenderedHtml(plainFallbackMarkdown(input));
+            }
+
+            // =========================================================================
+            // 5. QUẢN LÝ CẤU HÌNH & DANH SÁCH CUỘC TRÒ CHUYỆN
+            // =========================================================================
+            function loadSettings() {
+                appState.apiKey = readStorage(KEYS.API_KEY, '').trim();
+                const savedModel = readStorage(KEYS.MODEL, DEFAULT_MODEL);
+                appState.model = ALLOWED_MODELS.includes(savedModel) ? savedModel : DEFAULT_MODEL;
+                const savedPrompt = readStorage(KEYS.SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT);
+                appState.systemPrompt = savedPrompt.trim() || DEFAULT_SYSTEM_PROMPT;
+            }
+
+            function updateHeaderAndBadges() {
+                dom.currentModelBadge.textContent = appState.model;
+                if (appState.apiKey) {
+                    dom.keyBadge.textContent = 'Đã lưu Key';
+                    dom.keyBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                } else {
+                    dom.keyBadge.textContent = 'Chưa có Key';
+                    dom.keyBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                }
+            }
+
+            function createBlankThread() {
+                return {
+                    id: 'thread_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    title: 'Cuộc trò chuyện mới',
+                    updatedAt: Date.now(),
+                    messages: []
+                };
+            }
+
+            function saveThreads() {
+                try {
+                    writeStorage(KEYS.THREADS, JSON.stringify(appState.threads));
+                    if (appState.activeThreadId) {
+                        writeStorage(KEYS.ACTIVE_THREAD, appState.activeThreadId);
+                    }
+                } catch (err) {
+                    showToast('Không thể cập nhật lịch sử chat');
+                }
+            }
+
+            function loadThreads() {
+                try {
+                    const raw = readStorage(KEYS.THREADS, '');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            appState.threads = parsed.filter(
+                                (item) => item && typeof item.id === 'string' && Array.isArray(item.messages)
+                            );
+                        }
+                    }
+                } catch (err) {
+                    appState.threads = [];
+                }
+
+                if (appState.threads.length === 0) {
+                    const initialThread = createBlankThread();
+                    appState.threads = [initialThread];
+                    appState.activeThreadId = initialThread.id;
+                    saveThreads();
+                    return;
+                }
+
+                const savedActiveId = readStorage(KEYS.ACTIVE_THREAD, '');
+                const matched = appState.threads.find((t) => t.id === savedActiveId);
+                appState.activeThreadId = matched ? matched.id : appState.threads[0].id;
+            }
+
+            function getActiveThread() {
+                return appState.threads.find((t) => t.id === appState.activeThreadId) || null;
+            }
+
+            function startNewThread() {
+                if (appState.isBusy) {
+                    showToast('Vui lòng đợi AI phản hồi xong');
+                    return;
+                }
+                const current = getActiveThread();
+                if (current && current.messages.length === 0) {
+                    closeMobileSidebar();
+                    dom.promptTextarea.focus();
+                    return;
+                }
+
+                const freshThread = createBlankThread();
+                appState.threads.unshift(freshThread);
+                appState.activeThreadId = freshThread.id;
+                saveThreads();
+                renderThreadList();
+                renderActiveThread();
+                closeMobileSidebar();
+                dom.promptTextarea.focus();
+            }
+
+            function selectThread(threadId) {
+                if (appState.isBusy) {
+                    showToast('Vui lòng đợi AI phản hồi xong');
+                    return;
+                }
+                if (threadId === appState.activeThreadId) {
+                    closeMobileSidebar();
+                    return;
+                }
+                appState.activeThreadId = threadId;
+                saveThreads();
+                renderThreadList();
+                renderActiveThread();
+                closeMobileSidebar();
+            }
+
+            function removeThread(threadId) {
+                if (appState.isBusy) {
+                    showToast('Vui lòng đợi AI phản hồi xong');
+                    return;
+                }
+                appState.threads = appState.threads.filter((t) => t.id !== threadId);
+                if (appState.threads.length === 0) {
+                    const fallback = createBlankThread();
+                    appState.threads = [fallback];
+                    appState.activeThreadId = fallback.id;
+                } else if (appState.activeThreadId === threadId) {
+                    appState.activeThreadId = appState.threads[0].id;
+                }
+                saveThreads();
+                renderThreadList();
+                renderActiveThread();
+                showToast('Đã xóa cuộc trò chuyện');
+            }
+
+            // =========================================================================
+            // 6. RENDER GIAO DIỆN DANH SÁCH & KHUNG CHAT
+            // =========================================================================
+            function renderThreadList() {
+                dom.threadCountLabel.textContent = String(appState.threads.length);
+                dom.threadList.innerHTML = '';
+
+                appState.threads.forEach((thread) => {
+                    const isActive = thread.id === appState.activeThreadId;
+                    const row = document.createElement('div');
+                    row.className = [
+                        'group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-colors',
+                        isActive
+                            ? 'bg-brand-soft text-brand font-medium border border-blue-200/70'
+                            : 'text-slate-700 hover:bg-slate-200/60'
+                    ].join(' ');
+
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'truncate flex-1';
+                    titleSpan.textContent = thread.title || 'Cuộc trò chuyện mới';
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.type = 'button';
+                    deleteBtn.setAttribute('aria-label', 'Xóa cuộc trò chuyện');
+                    deleteBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity shrink-0';
+                    deleteBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        </svg>
+                    `;
+
+                    row.addEventListener('click', () => selectThread(thread.id));
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        removeThread(thread.id);
+                    });
+
+                    row.appendChild(titleSpan);
+                    row.appendChild(deleteBtn);
+                    dom.threadList.appendChild(row);
+                });
+            }
+
+            function buildUserMessageNode(text, animate = true) {
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex justify-end ${animate ? 'msg-enter' : ''}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm bg-brand text-white px-4 py-3 text-sm sm:text-[15px] leading-relaxed break-words shadow-2xs';
+                bubble.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+
+                wrapper.appendChild(bubble);
+                return wrapper;
+            }
+
+            function buildAssistantMessageNode(text, options = {}) {
+                const { animate = true, isLastAssistant = false, isError = false } = options;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex items-start gap-3 group ${animate ? 'msg-enter' : ''}`;
+
+                const avatar = document.createElement('div');
+                avatar.className = isError
+                    ? 'w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 mt-0.5'
+                    : 'w-8 h-8 rounded-xl bg-brand-soft border border-blue-200/80 text-brand flex items-center justify-center shrink-0 mt-0.5';
+                avatar.innerHTML = isError
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>`;
+
+                const bodyCol = document.createElement('div');
+                bodyCol.className = 'flex-1 min-w-0';
+
+                const contentBox = document.createElement('div');
+                contentBox.className = isError
+                    ? 'rounded-xl bg-rose-50/80 border border-rose-200 px-4 py-3 text-sm text-rose-800 leading-relaxed break-words'
+                    : 'rounded-2xl rounded-tl-sm bg-surface-subtle border border-surface-border px-4 py-3 ai-prose break-words';
+                contentBox.innerHTML = isError
+                    ? escapeHtml(text).replace(/\n/g, '<br>')
+                    : renderMarkdownSafe(text);
+
+                // Gắn sự kiện sao chép cho từng khối code nếu có
+                contentBox.querySelectorAll('.copy-code-btn').forEach((btn) => {
+                    btn.addEventListener('click', function () {
+                        const pre = btn.closest('pre');
+                        const codeNode = pre ? pre.querySelector('code') : null;
+                        if (codeNode) {
+                            copyTextFallback(codeNode.textContent || '', 'Đã sao chép đoạn code');
+                        }
+                    });
+                });
+
+                // Thanh thao tác dưới tin nhắn AI: Nút sao chép & Nút tạo lại
+                const actionBar = document.createElement('div');
+                actionBar.className = 'mt-1.5 flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
+
+                const copyMsgBtn = document.createElement('button');
+                copyMsgBtn.type = 'button';
+                copyMsgBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors';
+                copyMsgBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                    </svg>
+                    <span>Sao chép</span>
+                `;
+                copyMsgBtn.addEventListener('click', () => {
+                    copyTextFallback(text, 'Đã sao chép câu trả lời');
+                });
+                actionBar.appendChild(copyMsgBtn);
+
+                if (isLastAssistant) {
+                    const regenBtn = document.createElement('button');
+                    regenBtn.type = 'button';
+                    regenBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-brand hover:bg-blue-50 transition-colors';
+                    regenBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+                        </svg>
+                        <span>Tạo lại</span>
+                    `;
+                    regenBtn.addEventListener('click', regenerateLastResponse);
+                    actionBar.appendChild(regenBtn);
+                }
+
+                bodyCol.appendChild(contentBox);
+                bodyCol.appendChild(actionBar);
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(bodyCol);
+
+                return wrapper;
+            }
+
+            function showTypingIndicator() {
+                removeTypingIndicator();
+                const indicator = document.createElement('div');
+                indicator.id = 'typingIndicatorRow';
+                indicator.className = 'flex items-start gap-3 msg-enter';
+                indicator.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-brand-soft border border-blue-200/80 text-brand flex items-center justify-center shrink-0 mt-0.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+                        </svg>
+                    </div>
+                    <div class="rounded-2xl rounded-tl-sm bg-surface-subtle border border-surface-border px-4 py-3.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-brand typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-brand typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-brand typing-dot"></span>
+                    </div>
+                `;
+                dom.messagesContainer.appendChild(indicator);
+                scrollChatToBottom();
+            }
+
+            function removeTypingIndicator() {
+                const existing = document.getElementById('typingIndicatorRow');
+                if (existing) existing.remove();
+            }
+
+            function renderActiveThread() {
+                const thread = getActiveThread();
+                if (!thread) return;
+
+                dom.activeThreadTitle.textContent = thread.title || 'Cuộc trò chuyện mới';
+
+                if (!thread.messages || thread.messages.length === 0) {
+                    dom.emptyStateView.classList.remove('hidden');
+                    dom.messagesContainer.classList.add('hidden');
+                    dom.messagesContainer.innerHTML = '';
+                    return;
+                }
+
+                dom.emptyStateView.classList.add('hidden');
+                dom.messagesContainer.classList.remove('hidden');
+                dom.messagesContainer.innerHTML = '';
+
+                const lastAssistantIndex = thread.messages.reduce((acc, item, idx) => {
+                    return item.role === 'model' ? idx : acc;
+                }, -1);
+
+                thread.messages.forEach((msg, idx) => {
+                    if (msg.role === 'user') {
+                        dom.messagesContainer.appendChild(buildUserMessageNode(msg.text, false));
+                    } else {
+                        dom.messagesContainer.appendChild(
+                            buildAssistantMessageNode(msg.text, {
+                                animate: false,
+                                isLastAssistant: idx === lastAssistantIndex,
+                                isError: Boolean(msg.isError)
+                            })
+                        );
+                    }
+                });
+
+                scrollChatToBottom();
+            }
+
+            // =========================================================================
+            // 7. GỌI GEMINI API & XỬ LÝ LỖI CHI TIẾT (KEY / QUOTA / MẠNG)
+            // =========================================================================
+            function formatApiErrorMessage(statusCode, apiMessage) {
+                const cleanApiMsg = String(apiMessage || '').trim();
+                if (statusCode === 400) {
+                    return `Lỗi yêu cầu API (400): API Key không hợp lệ hoặc dữ liệu gửi đi chưa đúng định dạng.${cleanApiMsg ? ' Chi tiết: ' + cleanApiMsg : ''}`;
+                }
+                if (statusCode === 401 || statusCode === 403) {
+                    return `Lỗi xác thực API Key (${statusCode}): Khóa API bị từ chối, thiếu quyền hoặc bị hạn chế truy cập.${cleanApiMsg ? ' Chi tiết: ' + cleanApiMsg : ''}`;
+                }
+                if (statusCode === 429) {
+                    return `Lỗi hạn mức / quota (429): Bạn đã vượt quá giới hạn request hoặc hết quota của Gemini API. Vui lòng thử lại sau hoặc kiểm tra gói/quota trên Google AI Studio.${cleanApiMsg ? ' Chi tiết: ' + cleanApiMsg : ''}`;
+                }
+                if (statusCode >= 500) {
+                    return `Lỗi máy chủ Gemini (${statusCode}): Dịch vụ AI phía Google đang gặp sự cố tạm thời. Vui lòng thử lại sau ít phút.${cleanApiMsg ? ' Chi tiết: ' + cleanApiMsg : ''}`;
+                }
+                return `Lỗi phản hồi từ API (${statusCode || 'Không xác định'}): ${cleanApiMsg || 'Vui lòng kiểm tra cấu hình và thử lại.'}`;
+            }
+
+            async function callGeminiApi(messagesList) {
+                const apiKey = (appState.apiKey || '').trim();
+                if (!apiKey) {
+                    throw new Error('Chưa cấu hình Gemini API Key. Hãy mở Cài đặt để nhập và lưu API Key.');
+                }
+
+                const model = ALLOWED_MODELS.includes(appState.model) ? appState.model : DEFAULT_MODEL;
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                const contents = messagesList
+                    .filter((m) => !m.isError && typeof m.text === 'string' && m.text.trim() !== '')
+                    .map((m) => ({
+                        role: m.role === 'user' ? 'user' : 'model',
+                        parts: [{ text: m.text }]
+                    }));
+
+                const payload = {
+                    contents: contents,
+                    systemInstruction: {
+                        parts: [{ text: appState.systemPrompt || DEFAULT_SYSTEM_PROMPT }]
+                    }
+                };
+
+                let response;
+                try {
+                    response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                } catch (networkErr) {
+                    throw new Error(
+                        'Lỗi kết nối mạng: Không thể kết nối tới máy chủ Gemini API. Vui lòng kiểm tra Internet, VPN hoặc trình chặn mạng rồi thử lại.'
+                    );
+                }
+
+                let jsonData = null;
+                try {
+                    jsonData = await response.json();
+                } catch (parseErr) {
+                    if (!response.ok) {
+                        throw new Error(formatApiErrorMessage(response.status, 'Không thể đọc nội dung lỗi từ máy chủ.'));
+                    }
+                    throw new Error('Lỗi dữ liệu: Phản hồi từ máy chủ không phải định dạng JSON hợp lệ.');
+                }
+
+                if (!response.ok) {
+                    const serverErrMsg = jsonData && jsonData.error && jsonData.error.message
+                        ? jsonData.error.message
+                        : '';
+                    throw new Error(formatApiErrorMessage(response.status, serverErrMsg));
+                }
+
+                const replyText =
+                    jsonData &&
+                    Array.isArray(jsonData.candidates) &&
+                    jsonData.candidates[0] &&
+                    jsonData.candidates[0].content &&
+                    Array.isArray(jsonData.candidates[0].content.parts)
+                        ? jsonData.candidates[0].content.parts
+                            .map((part) => (typeof part.text === 'string' ? part.text : ''))
+                            .join('')
+                            .trim()
+                        : '';
+
+                if (!replyText) {
+                    const blockReason =
+                        jsonData &&
+                        Array.isArray(jsonData.candidates) &&
+                        jsonData.candidates[0] &&
+                        jsonData.candidates[0].finishReason
+                            ? ` (Lý do: ${jsonData.candidates[0].finishReason})`
+                            : '';
+                    throw new Error(`AI không trả về nội dung văn bản${blockReason}. Vui lòng thử lại với câu hỏi khác.`);
+                }
+
+                return replyText;
+            }
+
+            function setComposerBusy(busy) {
+                appState.isBusy = busy;
+                dom.submitPromptBtn.disabled = busy;
+                dom.promptTextarea.disabled = busy;
+                dom.submitPromptBtn.querySelector('span').textContent = busy ? 'Đang gửi...' : 'Gửi';
+            }
+
+            async function sendUserMessage(rawText) {
+                const text = String(rawText ?? '').trim();
+                if (!text || appState.isBusy) return;
+
+                const thread = getActiveThread();
+                if (!thread) return;
+
+                setComposerBusy(true);
+                dom.promptTextarea.value = '';
+                dom.promptTextarea.style.height = 'auto';
+
+                if (thread.messages.length === 0) {
+                    thread.title = text.length > 38 ? text.slice(0, 38) + '...' : text;
+                    dom.emptyStateView.classList.add('hidden');
+                    dom.messagesContainer.classList.remove('hidden');
+                }
+
+                thread.messages.push({ role: 'user', text: text });
+                thread.updatedAt = Date.now();
+
+                // Đưa cuộc trò chuyện vừa tương tác lên đầu danh sách
+                appState.threads = [
+                    thread,
+                    ...appState.threads.filter((t) => t.id !== thread.id)
+                ];
+                saveThreads();
+                renderThreadList();
+                dom.activeThreadTitle.textContent = thread.title;
+
+                renderActiveThread();
+                showTypingIndicator();
+
+                try {
+                    const aiReply = await callGeminiApi(thread.messages);
+                    removeTypingIndicator();
+                    thread.messages.push({ role: 'model', text: aiReply, isError: false });
+                    thread.updatedAt = Date.now();
+                    saveThreads();
+                    renderActiveThread();
+                } catch (err) {
+                    removeTypingIndicator();
+                    const errText = err && err.message ? err.message : 'Đã xảy ra lỗi không xác định.';
+                    thread.messages.push({ role: 'model', text: errText, isError: true });
+                    thread.updatedAt = Date.now();
+                    saveThreads();
+                    renderActiveThread();
+                    if (!appState.apiKey) {
+                        openSettingsModal();
+                    }
+                } finally {
+                    setComposerBusy(false);
+                    dom.promptTextarea.focus();
+                }
+            }
+
+            async function regenerateLastResponse() {
+                if (appState.isBusy) return;
+                const thread = getActiveThread();
+                if (!thread || thread.messages.length === 0) return;
+
+                // Xóa câu trả lời AI cuối cùng (kể cả tin nhắn lỗi) để tạo lại
+                if (thread.messages[thread.messages.length - 1].role === 'model') {
+                    thread.messages.pop();
+                }
+
+                const hasUserPrompt = thread.messages.some((m) => m.role === 'user');
+                if (!hasUserPrompt) return;
+
+                setComposerBusy(true);
+                thread.updatedAt = Date.now();
+                saveThreads();
+                renderActiveThread();
+                showTypingIndicator();
+
+                try {
+                    const freshReply = await callGeminiApi(thread.messages);
+                    removeTypingIndicator();
+                    thread.messages.push({ role: 'model', text: freshReply, isError: false });
+                    thread.updatedAt = Date.now();
+                    saveThreads();
+                    renderActiveThread();
+                    showToast('Đã tạo lại câu trả lời');
+                } catch (err) {
+                    removeTypingIndicator();
+                    const errText = err && err.message ? err.message : 'Không thể tạo lại câu trả lời.';
+                    thread.messages.push({ role: 'model', text: errText, isError: true });
+                    thread.updatedAt = Date.now();
+                    saveThreads();
+                    renderActiveThread();
+                } finally {
+                    setComposerBusy(false);
+                }
+            }
+
+            // =========================================================================
+            // 8. ĐIỀU KHIỂN SIDEBAR, MODAL CÀI ĐẶT & SỰ KIỆN NHẬP LIỆU
+            // =========================================================================
+            function openMobileSidebar() {
+                dom.sidebar.classList.remove('-translate-x-full');
+                dom.mobileBackdrop.classList.remove('hidden');
+            }
+
+            function closeMobileSidebar() {
+                dom.sidebar.classList.add('-translate-x-full');
+                dom.mobileBackdrop.classList.add('hidden');
+            }
+
+            function toggleSidebar() {
+                if (window.innerWidth < 1024) {
+                    const isHidden = dom.sidebar.classList.contains('-translate-x-full');
+                    if (isHidden) openMobileSidebar();
+                    else closeMobileSidebar();
+                } else {
+                    dom.sidebar.classList.toggle('lg:hidden');
+                }
+            }
+
+            function openSettingsModal() {
+                dom.geminiKeyInput.value = appState.apiKey;
+                dom.geminiKeyInput.type = 'password';
+                dom.geminiModelSelect.value = appState.model;
+                dom.systemPromptTextarea.value = appState.systemPrompt;
+                dom.settingsModal.classList.remove('hidden');
+                dom.settingsModal.classList.add('flex');
+                dom.geminiKeyInput.focus();
+            }
+
+            function closeSettingsModal() {
+                dom.settingsModal.classList.add('hidden');
+                dom.settingsModal.classList.remove('flex');
+            }
+
+            function bindEvents() {
+                dom.toggleSidebarBtn.addEventListener('click', toggleSidebar);
+                dom.closeMobileSidebarBtn.addEventListener('click', closeMobileSidebar);
+                dom.mobileBackdrop.addEventListener('click', closeMobileSidebar);
+                dom.newChatBtn.addEventListener('click', startNewThread);
+
+                dom.openSettingsBtn.addEventListener('click', openSettingsModal);
+                dom.quickModelBtn.addEventListener('click', openSettingsModal);
+                dom.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+                dom.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+
+                dom.settingsModal.addEventListener('click', (e) => {
+                    if (e.target === dom.settingsModal) closeSettingsModal();
+                });
+
+                dom.toggleKeyMaskBtn.addEventListener('click', () => {
+                    dom.geminiKeyInput.type =
+                        dom.geminiKeyInput.type === 'password' ? 'text' : 'password';
+                });
+
+                dom.resetSystemPromptBtn.addEventListener('click', () => {
+                    dom.systemPromptTextarea.value = DEFAULT_SYSTEM_PROMPT;
+                    showToast('Đã khôi phục System Prompt mặc định');
+                });
+
+                dom.settingsForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nextKey = dom.geminiKeyInput.value.trim();
+                    const nextModel = ALLOWED_MODELS.includes(dom.geminiModelSelect.value)
+                        ? dom.geminiModelSelect.value
+                        : DEFAULT_MODEL;
+                    const nextPrompt = dom.systemPromptTextarea.value.trim() || DEFAULT_SYSTEM_PROMPT;
+
+                    appState.apiKey = nextKey;
+                    appState.model = nextModel;
+                    appState.systemPrompt = nextPrompt;
+
+                    writeStorage(KEYS.API_KEY, nextKey);
+                    writeStorage(KEYS.MODEL, nextModel);
+                    writeStorage(KEYS.SYSTEM_PROMPT, nextPrompt);
+
+                    updateHeaderAndBadges();
+                    closeSettingsModal();
+                    showToast('Đã lưu cài đặt vào trình duyệt');
+                });
+
+                dom.composerForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    sendUserMessage(dom.promptTextarea.value);
+                });
+
+                dom.promptTextarea.addEventListener('input', function () {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 144) + 'px';
+                });
+
+                dom.promptTextarea.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        if (!appState.isBusy && this.value.trim() !== '') {
+                            sendUserMessage(this.value);
+                        }
+                    }
+                });
+
+                dom.starterPromptBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const starter = btn.getAttribute('data-prompt') || '';
+                        sendUserMessage(starter);
+                    });
+                });
+
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth >= 1024) {
+                        dom.mobileBackdrop.classList.add('hidden');
+                    }
+                });
+            }
+
+            // =========================================================================
+            // 9. KHỞI TẠO ỨNG DỤNG AN TOÀN
+            // =========================================================================
+            function initApp() {
+                try {
+                    loadSettings();
+                    loadThreads();
+                    updateHeaderAndBadges();
+                    renderThreadList();
+                    renderActiveThread();
+                    bindEvents();
+                } catch (err) {
+                    showToast('Có lỗi khi khởi tạo ứng dụng');
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
+```
